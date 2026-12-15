@@ -109,6 +109,35 @@ npm run api:types -- order   # un seul service
 | `npm run test:watch`   | Tests en mode watch                           |
 | `npm run api:types`    | Générer les types des microservices           |
 | `npm run stack:*`      | Environnement local complet (voir plus haut)  |
+| `npm run load:*`       | Tests de charge k6 (voir plus bas)            |
+
+## Tests de charge
+
+Scénarios [k6](https://grafana.com/docs/k6/) dans `load/`, lancés contre la stack locale
+(`npm run stack:up` et `npm run stack:seed` au préalable). k6 n'est pas à installer : le
+conteneur `grafana/k6` rejoint le réseau Docker de la stack et vise Kong.
+
+| Commande              | Charge                                                  | Durée    |
+| --------------------- | ------------------------------------------------------- | -------- |
+| `npm run load:smoke`  | 2 utilisateurs : vérifie que les scénarios fonctionnent | 30 s     |
+| `npm run load:test`   | 30 utilisateurs simultanés (service du midi)            | 3 min 30 |
+| `npm run load:stress` | Montée jusqu'à 100 utilisateurs                         | 3 min 30 |
+| `npm run load:spike`  | Pic soudain à 150 utilisateurs puis retour au calme     | 1 min 50 |
+| `npm run load:limits` | Rafales de connexions et de commandes : quotas de Kong  | ~10 s    |
+
+Chaque utilisateur virtuel navigue comme un franchisé (un sur cinq comme un
+administrateur) : cuisine, livraisons, tableau de bord, stocks, menu, statistiques, avec
+1 à 3 s de lecture entre deux écrans. Les appels d'un écran partent en parallèle, comme
+dans le navigateur. Quelques écritures réécrivent la valeur actuelle (stock,
+disponibilité) : les données ne changent pas.
+
+Le test échoue si : plus de 1 % d'erreurs, une seule réponse 5xx, p95 au-delà de 800 ms
+par requête ou de 1 s par écran (1,5 s pour les statistiques). Résumés JSON dans
+`load/results/` (ignoré par Git). Méthode et derniers résultats :
+[docs/TESTS-DE-CHARGE.md](docs/TESTS-DE-CHARGE.md).
+
+> `load:limits` épuise le quota de connexions de l'IP du conteneur : attendre une minute
+> avant de relancer un autre test.
 
 ## Variables d'environnement
 
@@ -149,7 +178,8 @@ src/
   restaurants/  restaurants gérés et restaurant sélectionné
   test/         configuration et utilitaires de test
 infra/          environnement local complet (Docker Compose)
-scripts/        environnement local, données de démonstration, types de l'API
+scripts/        environnement local, données de démonstration, types de l'API, tests de charge
+load/           scénarios de charge k6
 docs/           intégration à l'API Gateway
 .github/        pipeline CI
 ```

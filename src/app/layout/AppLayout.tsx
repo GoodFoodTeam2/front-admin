@@ -26,7 +26,7 @@ import { navigationFor } from '../navigation';
 import { RestaurantSwitcher } from '../../restaurants/RestaurantSwitcher';
 import classes from './AppLayout.module.css';
 
-const NAVBAR_WIDTH = 272;
+const NAVBAR_WIDTH = 296;
 const NAVBAR_COLLAPSED_WIDTH = 84;
 
 export function AppLayout() {
@@ -145,6 +145,7 @@ export function AppLayout() {
                         className={classes.linkIcon}
                       />
                       {!collapsed && <span>{item.label}</span>}
+                      {item.badge && <item.badge compact={collapsed} />}
                     </NavLink>
                   </Tooltip>
                 ))}

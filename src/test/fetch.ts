@@ -37,7 +37,11 @@ export function mockFetch(routes: Record<string, Handler | unknown>) {
       const url = new URL(String(input), 'http://localhost');
       const headers = new Headers(init.headers);
       const body =
-        typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
+        typeof init.body === 'string'
+          ? JSON.parse(init.body)
+          : init.body instanceof FormData
+            ? init.body
+            : undefined;
       const request: MockRequest = {
         method: init.method ?? 'GET',
         url,

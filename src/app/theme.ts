@@ -78,7 +78,11 @@ export const theme = createTheme({
     },
     Paper: { defaultProps: { radius: 'lg' } },
     Button: { defaultProps: { radius: 'md' } },
-    Badge: { defaultProps: { radius: 'sm', variant: 'light' } },
+    Badge: {
+      defaultProps: { radius: 'sm', variant: 'light' },
+      // Un badge (statut, alerte) ne se tronque jamais : il garde la largeur de son texte.
+      styles: { root: { minWidth: 'max-content' } },
+    },
   },
 });
 

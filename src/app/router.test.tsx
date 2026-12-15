@@ -4,6 +4,7 @@ import { getSession } from '../auth/session';
 import { FRANCHISE_RESTAURANT_ID, makeToken, signIn } from '../test/auth';
 import { mockFetch } from '../test/fetch';
 import { renderRoute } from '../test/render';
+import { reportingRoutes } from '../test/reporting';
 
 const RESTAURANTS = {
   items: [
@@ -39,17 +40,19 @@ describe('routeur et accès', () => {
 
   it('affiche la mise en page et l’accueil d’un administrateur', async () => {
     signIn('Admin');
-    mockFetch({ 'GET /catalogue/v1/back-office/restaurants': RESTAURANTS });
+    mockFetch({
+      'GET /catalogue/v1/back-office/restaurants': RESTAURANTS,
+      ...reportingRoutes(),
+    });
     renderRoute('/');
 
     expect(
-      await screen.findByRole('heading', { name: 'Bonjour Camille' }),
+      await screen.findByRole('heading', { name: 'Tableau de bord' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /Tableau de bord/ }),
     ).toHaveAttribute('aria-current', 'page');
     expect(screen.getAllByText('Administrateur').length).toBeGreaterThan(0);
-    expect(await screen.findByText('2')).toBeInTheDocument();
   });
 
   it('refuse un compte sans rôle du back-office', async () => {
@@ -67,7 +70,10 @@ describe('routeur et accès', () => {
 
   it('affiche la page introuvable sur une URL inconnue', async () => {
     signIn('Admin');
-    mockFetch({ 'GET /catalogue/v1/back-office/restaurants': RESTAURANTS });
+    mockFetch({
+      'GET /catalogue/v1/back-office/restaurants': RESTAURANTS,
+      ...reportingRoutes(),
+    });
     renderRoute('/nimporte-quoi');
     expect(
       await screen.findByRole('heading', { name: 'Page introuvable' }),
@@ -87,14 +93,15 @@ describe('routeur et accès', () => {
       await screen.findAllByText("Le Comptoir d'Oberkampf"),
     ).not.toHaveLength(0);
     expect(screen.queryByLabelText('Restaurant')).not.toBeInTheDocument();
-    expect(
-      screen.getByText('Accès limité à votre restaurant.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Pilotage')).toBeInTheDocument();
   });
 
   it('laisse l’administrateur choisir un restaurant', async () => {
     signIn('Admin');
-    mockFetch({ 'GET /catalogue/v1/back-office/restaurants': RESTAURANTS });
+    mockFetch({
+      'GET /catalogue/v1/back-office/restaurants': RESTAURANTS,
+      ...reportingRoutes(),
+    });
     renderRoute('/');
 
     const select = (await screen.findAllByLabelText('Restaurant')).find(
@@ -111,7 +118,10 @@ describe('routeur et accès', () => {
 
   it('replie la barre latérale', async () => {
     signIn('Admin');
-    mockFetch({ 'GET /catalogue/v1/back-office/restaurants': RESTAURANTS });
+    mockFetch({
+      'GET /catalogue/v1/back-office/restaurants': RESTAURANTS,
+      ...reportingRoutes(),
+    });
     renderRoute('/');
     await userEvent.click(
       await screen.findByRole('button', { name: 'Réduire le menu' }),
@@ -199,7 +209,7 @@ describe('page de connexion', () => {
     await fillAndSubmit();
 
     expect(
-      await screen.findByRole('heading', { name: 'Bonjour Alex' }),
+      await screen.findByRole('heading', { name: 'Tableau de bord' }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
     expect(calls[0].body).toEqual({
@@ -251,10 +261,13 @@ describe('page de connexion', () => {
 
   it('redirige un utilisateur déjà connecté', async () => {
     signIn('Admin');
-    mockFetch({ 'GET /catalogue/v1/back-office/restaurants': RESTAURANTS });
+    mockFetch({
+      'GET /catalogue/v1/back-office/restaurants': RESTAURANTS,
+      ...reportingRoutes(),
+    });
     renderRoute('/connexion');
     expect(
-      await screen.findByRole('heading', { name: 'Bonjour Camille' }),
+      await screen.findByRole('heading', { name: 'Tableau de bord' }),
     ).toBeInTheDocument();
   });
 });

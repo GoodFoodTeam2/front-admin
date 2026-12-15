@@ -22,10 +22,16 @@
     "stack:reset": "bash scripts/stack.sh reset",
     "stack:status": "bash scripts/stack.sh status",
     "stack:logs": "bash scripts/stack.sh logs",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "load:smoke": "bash scripts/load-test.sh back-office smoke",
+    "load:test": "bash scripts/load-test.sh back-office load",
+    "load:stress": "bash scripts/load-test.sh back-office stress",
+    "load:spike": "bash scripts/load-test.sh back-office spike",
+    "load:limits": "bash scripts/load-test.sh rate-limits"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.7",
+    "@mantine/charts": "^9.8.1",
     "@mantine/core": "^9.8.1",
     "@mantine/dates": "^9.8.1",
     "@mantine/hooks": "^9.8.1",
@@ -38,6 +44,7 @@
     "react-dom": "^19.1.1",
     "react-hook-form": "^7.92.0",
     "react-router": "^7.18.5",
+    "recharts": "^3.11.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -22,6 +22,21 @@ export default defineConfig([
     },
   },
   {
+    // Scénarios k6 : modules ES exécutés par k6 (variables __ENV, __VU).
+    files: ['load/**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        __ENV: 'readonly',
+        __VU: 'readonly',
+        __ITER: 'readonly',
+        console: 'readonly',
+      },
+    },
+  },
+  {
     files: ['postcss.config.cjs'],
     languageOptions: { globals: globals.node, sourceType: 'commonjs' },
   },

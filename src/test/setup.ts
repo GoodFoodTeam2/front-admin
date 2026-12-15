@@ -35,3 +35,10 @@ window.ResizeObserver = ResizeObserverStub;
 
 // Utilisé par les listes déroulantes de Mantine (Combobox)
 Element.prototype.scrollIntoView = () => {};
+
+// Utilisé par les zones de texte extensibles de Mantine (Textarea autosize)
+if (!document.fonts) {
+  Object.defineProperty(document, 'fonts', {
+    value: { addEventListener: () => {}, removeEventListener: () => {} },
+  });
+}
