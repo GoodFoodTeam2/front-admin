@@ -1,6 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { RequireAuth } from '../auth/guards';
 import { MenuPage } from '../catalogue/MenuPage';
+import { DeliveriesPage } from '../deliveries/DeliveriesPage';
 import { OrdersPage } from '../orders/OrdersPage';
 import { LoginPage } from '../auth/LoginPage';
 import { RestaurantScopeProvider } from '../restaurants/RestaurantScope';
@@ -22,6 +23,7 @@ const appRoutes: RouteObject[] = [
   { path: 'statistiques/financieres', element: <FinanceStatisticsPage /> },
   { path: 'indicateurs', element: <InsightsPage /> },
   { path: 'commandes', element: <OrdersPage /> },
+  { path: 'livraisons', element: <DeliveriesPage /> },
   { path: 'menu', element: <MenuPage /> },
   { path: 'stocks', element: <StocksPage /> },
   { path: 'fournisseurs', element: <SuppliersPage /> },
