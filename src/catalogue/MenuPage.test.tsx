@@ -441,6 +441,73 @@ describe('page Menu & Produits', () => {
     ).toHaveAttribute('href', '/fournisseurs');
   });
 
+  it('présente la fiche d’un plat avec ses ingrédients et fournisseurs', async () => {
+    setup();
+    await openMenu();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Poireaux vinaigrette' }),
+    );
+    const drawer = await screen.findByRole('dialog', { name: 'Fiche du plat' });
+    await within(drawer).findByText('Œufs fermiers');
+    const rows = within(drawer)
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => row.textContent);
+    expect(rows).toEqual([
+      'PoireauxHalles de RungisStock bas',
+      'Œufs fermiersHalles de RungisEn stock',
+    ]);
+    expect(
+      within(drawer).getByText(/Allergènes/).parentElement,
+    ).toHaveTextContent('Œufs, Moutarde');
+
+    await userEvent.click(
+      within(drawer).getByRole('button', { name: 'Modifier' }),
+    );
+    expect(
+      await screen.findByRole('dialog', {
+        name: 'Modifier « Poireaux vinaigrette »',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('signale un plat sans composition', async () => {
+    setup();
+    await openMenu();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Actions pour Entrecôte frites' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Fiche et ingrédients' }),
+    );
+    const drawer = await screen.findByRole('dialog', {
+      name: 'Fiche du plat',
+    });
+    expect(
+      await within(drawer).findByText('Composition à renseigner'),
+    ).toBeInTheDocument();
+  });
+
+  it('signale un ingrédient en rupture dans la fiche', async () => {
+    setup({ [`GET ${BASE}/products/p1/ingredients`]: [INGREDIENTS[1]] });
+    await openMenu();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Poireaux vinaigrette' }),
+    );
+    const drawer = await screen.findByRole('dialog', {
+      name: 'Fiche du plat',
+    });
+    expect(
+      await within(drawer).findByText('Ingrédient en rupture'),
+    ).toBeInTheDocument();
+    expect(
+      within(drawer).getByText(/Cabillaud\s+: à réapprovisionner/),
+    ).toBeInTheDocument();
+  });
+
   it('supprime un produit après confirmation', async () => {
     const { calls } = setup({
       [`DELETE ${BASE}/products/p1`]: new MockResponse(204),
