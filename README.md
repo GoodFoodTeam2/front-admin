@@ -29,7 +29,7 @@ Livraison et Reporting.
 npm install
 cp .env.example .env    # une seule fois
 npm run stack:up        # microservices + Kong en local (voir ci-dessous)
-npm run stack:seed      # une seule fois : carte, comptes et commandes de démonstration
+npm run stack:seed      # une seule fois : carte, comptes et un mois d'activité de démonstration
 npm run dev             # http://localhost:5173
 ```
 
@@ -61,16 +61,35 @@ avec Kong devant eux ([infra/docker-compose.yml](infra/docker-compose.yml),
 | Commande               | Rôle                                                              |
 | ---------------------- | ----------------------------------------------------------------- |
 | `npm run stack:up`     | Cloner / mettre à jour les dépôts, construire, démarrer, attendre |
-| `npm run stack:seed`   | Données de démonstration (rejouable ; `-- --orders 50` pour plus) |
+| `npm run stack:seed`   | Données de démonstration (rejouable ; `-- --days 7` pour moins)   |
 | `npm run stack:status` | État des conteneurs                                               |
 | `npm run stack:logs`   | Journaux (`npm run stack:logs -- -f order` pour un service)       |
 | `npm run stack:down`   | Arrêter (données conservées)                                      |
 | `npm run stack:reset`  | Arrêter et effacer les données                                    |
 
-Le seed remplit la carte (seed du Catalogue), crée les comptes ci-dessus (rôle attribué en
-base, comme le prévoit le README de l'Auth), rattache le franchisé à son restaurant et passe
-des commandes payées avec le prestataire simulé de la Commande. Les événements remontent au
-Reporting par le bus commun : les statistiques couvrent la journée du seed.
+Le seed ([scripts/seed-stack.mjs](scripts/seed-stack.mjs), modules dans
+[scripts/seed/](scripts/seed/)) remet l'environnement dans un état de démonstration :
+
+- **Carte cohérente** : les plats du seed du Catalogue, chacun composé de ses vrais
+  ingrédients ([scripts/seed/menu.mjs](scripts/seed/menu.mjs) : des moules et des frites pour
+  les moules-frites, pas de pâte à gaufre), achetés chez des fournisseurs du bon métier
+  (marée, boucherie, primeur, crèmerie…). Stocks en portions, quelques-uns bas, un ou deux en
+  rupture par restaurant : les plats concernés sont retirés de la carte.
+- **Comptes** ci-dessus (rôle attribué en base, comme le prévoit le README de l'Auth), le
+  franchisé rattaché à son restaurant, et les promotions de développement de la Commande.
+- **Un mois d'activité** (31 jours par défaut, jusqu'à l'heure du seed) : environ
+  2 500 commandes de clients fictifs des quartiers de chaque restaurant (vraies rues,
+  téléphones des plages de fiction), aux heures des services, plus nombreuses le week-end et
+  en hausse sur la période. Chaque commande suit un vrai parcours par les API : paiement
+  (parfois refusé puis repris), préparation, prise en charge par un livreur, livraison ; avec
+  quelques annulations, livraisons échouées et remboursements. Les dates sont ensuite ramenées
+  au moment prévu de chaque étape ([scripts/seed/remap.js](scripts/seed/remap.js)) dans la
+  Commande, la Livraison et le Reporting : les statistiques couvrent tout le mois et les
+  commandes du jour sont en cours (en préparation, en livraison, en retard…).
+
+Le seed efface les commandes, livraisons et statistiques existantes. Options :
+`--days <n>` (durée de l'historique), `--seed <n>` (autre tirage, reproductible),
+`--skip-history` (carte et comptes seulement), `--skip-catalogue`. Comptez quelques minutes.
 
 ### Appels à l'API
 
