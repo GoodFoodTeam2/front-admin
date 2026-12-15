@@ -1,4 +1,11 @@
-import { IconLayoutDashboard, type Icon } from '@tabler/icons-react';
+import {
+  IconAlertTriangle,
+  IconCurrencyDollar,
+  IconLayoutDashboard,
+  IconShoppingBag,
+  IconUsers,
+  type Icon,
+} from '@tabler/icons-react';
 import type { Role } from '../auth/session';
 
 export type NavItem = {
@@ -20,11 +27,36 @@ export const ADMIN_ONLY: readonly Role[] = ['Admin'];
 
 export const NAV_SECTIONS: NavSection[] = [
   {
+    title: 'Pilotage',
     items: [
       {
         label: 'Tableau de bord',
         to: '/',
         icon: IconLayoutDashboard,
+        roles: ALL,
+      },
+      {
+        label: 'Statistiques Commandes',
+        to: '/statistiques/commandes',
+        icon: IconShoppingBag,
+        roles: ALL,
+      },
+      {
+        label: 'Statistiques Clients',
+        to: '/statistiques/clients',
+        icon: IconUsers,
+        roles: ALL,
+      },
+      {
+        label: 'Statistiques Financières',
+        to: '/statistiques/financieres',
+        icon: IconCurrencyDollar,
+        roles: ALL,
+      },
+      {
+        label: 'Indicateurs Décisionnels',
+        to: '/indicateurs',
+        icon: IconAlertTriangle,
         roles: ALL,
       },
     ],
