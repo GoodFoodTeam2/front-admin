@@ -16,8 +16,8 @@ const optionalText = z
   .trim()
   .transform((value) => value || null);
 
-/** Prix saisi en euros, au centime près. */
-const euros = (message: string) =>
+/** Montant saisi en euros, au centime près. */
+export const euros = (message: string) =>
   z
     .number({ error: message })
     .min(0, 'Le montant ne peut pas être négatif')
