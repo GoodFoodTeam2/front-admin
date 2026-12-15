@@ -3,11 +3,15 @@ import {
   IconCurrencyDollar,
   IconLayoutDashboard,
   IconShoppingBag,
+  IconPackages,
   IconToolsKitchen2,
+  IconTruckDelivery,
   IconUsers,
   type Icon,
 } from '@tabler/icons-react';
+import type { ComponentType } from 'react';
 import type { Role } from '../auth/session';
+import { StockAlertBadge } from '../supplies/StockAlertBadge';
 
 export type NavItem = {
   label: string;
@@ -15,6 +19,8 @@ export type NavItem = {
   icon: Icon;
   /** Rôles qui voient l'entrée (et peuvent ouvrir la page). */
   roles: readonly Role[];
+  /** Compteur affiché à droite de l'entrée (alertes). */
+  badge?: ComponentType<{ compact?: boolean }>;
 };
 
 export type NavSection = {
@@ -69,6 +75,19 @@ export const NAV_SECTIONS: NavSection[] = [
         label: 'Menu & Produits',
         to: '/menu',
         icon: IconToolsKitchen2,
+        roles: ALL,
+      },
+      {
+        label: 'Stocks',
+        to: '/stocks',
+        icon: IconPackages,
+        roles: ALL,
+        badge: StockAlertBadge,
+      },
+      {
+        label: 'Fournisseurs',
+        to: '/fournisseurs',
+        icon: IconTruckDelivery,
         roles: ALL,
       },
     ],

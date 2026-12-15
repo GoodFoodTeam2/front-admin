@@ -145,6 +145,7 @@ export function AppLayout() {
                         className={classes.linkIcon}
                       />
                       {!collapsed && <span>{item.label}</span>}
+                      {item.badge && <item.badge compact={collapsed} />}
                     </NavLink>
                   </Tooltip>
                 ))}

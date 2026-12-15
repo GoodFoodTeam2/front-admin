@@ -8,6 +8,8 @@ import { DashboardPage } from '../statistics/DashboardPage';
 import { FinanceStatisticsPage } from '../statistics/FinanceStatisticsPage';
 import { InsightsPage } from '../statistics/InsightsPage';
 import { OrderStatisticsPage } from '../statistics/OrderStatisticsPage';
+import { StocksPage } from '../supplies/StocksPage';
+import { SuppliersPage } from '../supplies/SuppliersPage';
 import { AppLayout } from './layout/AppLayout';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -19,6 +21,8 @@ const appRoutes: RouteObject[] = [
   { path: 'statistiques/financieres', element: <FinanceStatisticsPage /> },
   { path: 'indicateurs', element: <InsightsPage /> },
   { path: 'menu', element: <MenuPage /> },
+  { path: 'stocks', element: <StocksPage /> },
+  { path: 'fournisseurs', element: <SuppliersPage /> },
   { path: '*', element: <NotFoundPage /> },
 ];
 
