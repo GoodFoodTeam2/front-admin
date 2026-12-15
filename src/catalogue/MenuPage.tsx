@@ -54,6 +54,12 @@ import { filterProducts, type AvailabilityFilter } from './filters';
 import { ProductDrawer } from './ProductDrawer';
 import { ProductOptionsDrawer } from './ProductOptionsDrawer';
 
+function hiddenLabel(categories: Category[]) {
+  const hidden = categories.filter((category) => !category.isActive).length;
+  if (hidden === 0) return 'Toutes visibles sur la carte';
+  return `${hidden} masquée${hidden > 1 ? 's' : ''} aux clients`;
+}
+
 function MenuEditor({ restaurantId }: { restaurantId: string }) {
   const categories = useCategories(restaurantId);
   const products = useProducts(restaurantId);
@@ -200,7 +206,7 @@ function MenuEditor({ restaurantId }: { restaurantId: string }) {
           label="Catégories"
           value={formatNumber(categoryList.length)}
           icon={IconCategory}
-          hint={`${categoryList.filter((category) => !category.isActive).length} masquée(s)`}
+          hint={hiddenLabel(categoryList)}
           loading={categories.isLoading}
         />
       </SimpleGrid>
@@ -310,6 +316,7 @@ function MenuEditor({ restaurantId }: { restaurantId: string }) {
                 ) : (
                   <Table.ScrollContainer minWidth={760}>
                     <Table
+                      layout="fixed"
                       verticalSpacing="sm"
                       horizontalSpacing="lg"
                       highlightOnHover
@@ -317,9 +324,13 @@ function MenuEditor({ restaurantId }: { restaurantId: string }) {
                       <Table.Thead>
                         <Table.Tr>
                           <Table.Th>Produit</Table.Th>
-                          <Table.Th>Infos</Table.Th>
-                          <Table.Th ta="right">Prix</Table.Th>
-                          <Table.Th ta="center">Disponible</Table.Th>
+                          <Table.Th w={300}>Infos</Table.Th>
+                          <Table.Th w={110} ta="right">
+                            Prix
+                          </Table.Th>
+                          <Table.Th w={120} ta="center">
+                            Disponible
+                          </Table.Th>
                           <Table.Th w={60} />
                         </Table.Tr>
                       </Table.Thead>
