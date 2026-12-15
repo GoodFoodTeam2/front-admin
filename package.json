@@ -22,7 +22,12 @@
     "stack:reset": "bash scripts/stack.sh reset",
     "stack:status": "bash scripts/stack.sh status",
     "stack:logs": "bash scripts/stack.sh logs",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "load:smoke": "bash scripts/load-test.sh back-office smoke",
+    "load:test": "bash scripts/load-test.sh back-office load",
+    "load:stress": "bash scripts/load-test.sh back-office stress",
+    "load:spike": "bash scripts/load-test.sh back-office spike",
+    "load:limits": "bash scripts/load-test.sh rate-limits"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.7",
