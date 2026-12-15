@@ -1,4 +1,5 @@
 import {
+  ingredientsChanged,
   categoryFormValues,
   categorySchema,
   describeSelection,
@@ -78,11 +79,12 @@ describe('catégorie', () => {
 
 describe('produit', () => {
   it('affiche le prix en euros et l’enregistre en centimes', () => {
-    const values = productFormValues(product);
+    const values = productFormValues(product, '', ['i1']);
     expect(values).toMatchObject({
       price: 14.5,
       categoryId: 'c1',
       allergens: ['gluten'],
+      ingredientIds: ['i1'],
     });
     const input = toProductInput(
       productSchema.parse({ ...values, price: 12.9 }),
@@ -97,12 +99,29 @@ describe('produit', () => {
 
   it('écarte les allergènes inconnus', () => {
     const values = {
-      ...productFormValues(product),
+      ...productFormValues(product, '', ['i1']),
       allergens: ['gluten', 'inconnu'],
     };
     expect(toProductInput(productSchema.parse(values)).allergens).toEqual([
       'gluten',
     ]);
+  });
+
+  it('exige au moins un ingrédient', () => {
+    const result = productSchema.safeParse(productFormValues(product));
+    expect(result.error?.issues).toEqual([
+      expect.objectContaining({
+        path: ['ingredientIds'],
+        message: expect.stringContaining('au moins un ingrédient'),
+      }),
+    ]);
+  });
+
+  it('détecte un changement de composition, quel que soit l’ordre', () => {
+    expect(ingredientsChanged(['i1', 'i2'], ['i2', 'i1'])).toBe(false);
+    expect(ingredientsChanged(['i1'], ['i1', 'i2'])).toBe(true);
+    expect(ingredientsChanged(['i1', 'i3'], ['i1', 'i2'])).toBe(true);
+    expect(ingredientsChanged(['i1'], [])).toBe(true);
   });
 
   it('part de la catégorie proposée pour un nouveau produit', () => {

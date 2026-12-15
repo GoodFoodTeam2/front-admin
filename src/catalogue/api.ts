@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/http';
 import type { CatalogueSchemas } from '../api/types';
+import { suppliesKeys } from '../supplies/api';
 
 export type Category = CatalogueSchemas['CategoryResponseDto'];
 export type CategoryInput = CatalogueSchemas['CreateCategoryDto'];
@@ -9,6 +10,9 @@ export type ProductDetail = CatalogueSchemas['ProductDetailResponseDto'];
 export type ProductInput = CatalogueSchemas['CreateProductDto'];
 export type ProductOption = CatalogueSchemas['ProductOptionResponseDto'];
 export type OptionInput = CatalogueSchemas['WriteOptionDto'];
+/** Ingrédient d'un plat, avec son stock et son fournisseur. */
+export type ProductIngredient =
+  CatalogueSchemas['RestaurantIngredientResponseDto'];
 export type AllergenCode = NonNullable<ProductInput['allergens']>[number];
 
 const base = (restaurantId: string) =>
@@ -22,6 +26,8 @@ export const catalogueKeys = {
     [...catalogueKeys.all(restaurantId), 'products'] as const,
   product: (restaurantId: string, productId: string) =>
     [...catalogueKeys.products(restaurantId), productId] as const,
+  productIngredients: (restaurantId: string, productId: string) =>
+    [...catalogueKeys.product(restaurantId, productId), 'ingredients'] as const,
 };
 
 export function useCategories(restaurantId: string) {
@@ -54,6 +60,23 @@ export function useProduct(restaurantId: string, productId: string | null) {
     queryFn: ({ signal }) =>
       api.get<ProductDetail>(
         `${base(restaurantId)}/products/${productId}`,
+        undefined,
+        signal,
+      ),
+    enabled: Boolean(productId),
+  });
+}
+
+/** Composition d'un plat : ingrédients choisis chez les fournisseurs du restaurant. */
+export function useProductIngredients(
+  restaurantId: string,
+  productId: string | null,
+) {
+  return useQuery({
+    queryKey: catalogueKeys.productIngredients(restaurantId, productId ?? ''),
+    queryFn: ({ signal }) =>
+      api.get<ProductIngredient[]>(
+        `${base(restaurantId)}/products/${productId}/ingredients`,
         undefined,
         signal,
       ),
@@ -131,4 +154,34 @@ export function useDeleteOption(restaurantId: string, productId: string) {
   return useCatalogueMutation(restaurantId, (id: string) =>
     api.delete(`${base(restaurantId)}/products/${productId}/options/${id}`),
   );
+}
+
+/**
+ * Remplace la liste des ingrédients d'un plat. Rafraîchit aussi les fournisseurs, dont la
+ * fiche indique les plats qui utilisent leurs ingrédients.
+ */
+export function useSetProductIngredients(restaurantId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      productId,
+      ingredientIds,
+    }: {
+      productId: string;
+      ingredientIds: string[];
+    }) =>
+      api.put<ProductIngredient[]>(
+        `${base(restaurantId)}/products/${productId}/ingredients`,
+        { ingredientIds },
+      ),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: catalogueKeys.all(restaurantId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: suppliesKeys.all(restaurantId),
+        }),
+      ]),
+  });
 }

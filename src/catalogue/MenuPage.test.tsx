@@ -4,7 +4,12 @@ import { FRANCHISE_RESTAURANT_ID, signIn } from '../test/auth';
 import { mockFetch, MockResponse } from '../test/fetch';
 import { renderRoute } from '../test/render';
 import { MANAGED_RESTAURANTS } from '../test/reporting';
-import type { Category, ProductDetail, ProductSummary } from './api';
+import type {
+  Category,
+  ProductDetail,
+  ProductIngredient,
+  ProductSummary,
+} from './api';
 import { filterProducts } from './filters';
 
 const BASE = `/catalogue/v1/back-office/restaurants/${FRANCHISE_RESTAURANT_ID}`;
@@ -67,6 +72,30 @@ const DETAIL: ProductDetail = {
   ],
 };
 
+const HALLES = { id: 's1', name: 'Halles de Rungis' };
+const PATISSERIE = { id: 's2', name: 'Pâtisserie Oberkampf' };
+
+const ingredient = (
+  id: string,
+  name: string,
+  stockQuantity: number,
+  supplier: { id: string; name: string },
+): ProductIngredient => ({
+  id,
+  name,
+  stockQuantity,
+  stockStatus:
+    stockQuantity === 0 ? 'out_of_stock' : stockQuantity < 5 ? 'low' : 'ok',
+  supplier,
+});
+
+const INGREDIENTS = [
+  ingredient('i1', 'Œufs fermiers', 36, HALLES),
+  ingredient('i2', 'Cabillaud', 0, HALLES),
+  ingredient('i3', 'Poireaux', 4, HALLES),
+  ingredient('i4', 'Chocolat noir', 20, PATISSERIE),
+];
+
 function setup(overrides: Record<string, unknown> = {}) {
   signIn('Franchise');
   return mockFetch({
@@ -74,12 +103,40 @@ function setup(overrides: Record<string, unknown> = {}) {
     [`GET ${BASE}/categories`]: CATEGORIES,
     [`GET ${BASE}/products`]: PRODUCTS,
     [`GET ${BASE}/products/p2`]: DETAIL,
+    [`GET ${BASE}/ingredients`]: INGREDIENTS,
+    [`GET ${BASE}/products/p1/ingredients`]: [INGREDIENTS[0], INGREDIENTS[2]],
+    [`GET ${BASE}/products/p2/ingredients`]: [],
     ...overrides,
   });
 }
 
 const plain = (value: string | null) =>
   (value ?? '').replace(/\u202f|\u00a0/g, ' ');
+
+/** Champ d'un MultiSelect Mantine (le libellé désigne aussi la liste). */
+const ingredientsInput = (container: HTMLElement) =>
+  within(container)
+    .getAllByLabelText(/^Ingrédients/)
+    .find((element) => element.tagName === 'INPUT')!;
+
+async function pickIngredient(container: HTMLElement, name: string) {
+  // La liste ne s'ouvre qu'une fois les ingrédients du restaurant chargés.
+  await waitFor(() =>
+    expect(ingredientsInput(container)).not.toHaveAttribute(
+      'placeholder',
+      'Chargement...',
+    ),
+  );
+  await userEvent.click(ingredientsInput(container));
+  // La liste est rendue hors du tiroir modal (d'où `hidden`), et chaque option affiche
+  // l'état du stock après le nom de l'ingrédient.
+  await userEvent.click(
+    await screen.findByRole('option', {
+      name: new RegExp(`^${name}`),
+      hidden: true,
+    }),
+  );
+}
 
 async function openMenu() {
   renderRoute('/menu');
@@ -217,8 +274,11 @@ describe('page Menu & Produits', () => {
     );
   });
 
-  it('ajoute un produit dans une catégorie, prix converti en centimes', async () => {
-    const { calls } = setup({ [`POST ${BASE}/products`]: DETAIL });
+  it('ajoute un produit composé de ses ingrédients, prix en centimes', async () => {
+    const { calls } = setup({
+      [`POST ${BASE}/products`]: DETAIL,
+      [`PUT ${BASE}/products/p2/ingredients`]: [INGREDIENTS[0]],
+    });
     await openMenu();
 
     await userEvent.click(
@@ -236,17 +296,149 @@ describe('page Menu & Produits', () => {
       within(dialog).getByRole('button', { name: 'Enregistrer' }),
     );
 
-    await waitFor(() =>
-      expect(calls.find((call) => call.method === 'POST')?.body).toMatchObject({
-        name: 'Tartare de bœuf',
-        categoryId: 'c2',
-        priceCents: 1850,
-        isAvailable: true,
-      }),
+    // Sans ingrédient, l'enregistrement est bloqué.
+    expect(
+      await within(dialog).findByText(/Choisissez au moins un ingrédient/),
+    ).toBeInTheDocument();
+    expect(calls.some((call) => call.method === 'POST')).toBe(false);
+
+    await pickIngredient(dialog, 'Œufs fermiers');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Enregistrer' }),
+    );
+
+    expect(
+      await screen.findByText('Produit ajouté à la carte.'),
+    ).toBeInTheDocument();
+    expect(calls.find((call) => call.method === 'POST')?.body).toMatchObject({
+      name: 'Tartare de bœuf',
+      categoryId: 'c2',
+      priceCents: 1850,
+      isAvailable: true,
+    });
+    expect(
+      calls.find((call) => call.method === 'POST')?.body,
+    ).not.toHaveProperty('ingredientIds');
+    expect(calls.find((call) => call.method === 'PUT')?.body).toEqual({
+      ingredientIds: ['i1'],
+    });
+  });
+
+  it('complète un produit créé dont la composition a échoué', async () => {
+    let attempts = 0;
+    const { calls } = setup({
+      [`POST ${BASE}/products`]: DETAIL,
+      [`PATCH ${BASE}/products/p2`]: DETAIL,
+      [`PUT ${BASE}/products/p2/ingredients`]: () =>
+        (attempts += 1) === 1
+          ? new MockResponse(400, {
+              message: 'Ingrédient inconnu pour ce restaurant',
+            })
+          : [INGREDIENTS[3]],
+    });
+    await openMenu();
+    await userEvent.click(
+      within(section('Plats')).getByRole('button', { name: 'Produit' }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Nouveau produit',
+    });
+    await userEvent.type(within(dialog).getByLabelText(/^Nom/), 'Fondant');
+    await userEvent.type(within(dialog).getByLabelText(/^Prix/), '8');
+    await pickIngredient(dialog, 'Chocolat noir');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Enregistrer' }),
+    );
+
+    expect(
+      await screen.findByText('Ingrédients non enregistrés'),
+    ).toBeInTheDocument();
+    expect(dialog).toBeInTheDocument();
+
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Enregistrer' }),
     );
     expect(
       await screen.findByText('Produit ajouté à la carte.'),
     ).toBeInTheDocument();
+    // Le second essai modifie le produit créé au lieu d'en créer un autre.
+    expect(calls.filter((call) => call.method === 'POST')).toHaveLength(1);
+    expect(calls.filter((call) => call.method === 'PATCH')).toHaveLength(1);
+    expect(attempts).toBe(2);
+  });
+
+  it('modifie la composition d’un plat et signale une rupture', async () => {
+    const { calls } = setup({
+      [`PATCH ${BASE}/products/p1`]: { ...DETAIL, ...PRODUCTS[0] },
+      [`PUT ${BASE}/products/p1/ingredients`]: INGREDIENTS.slice(0, 3),
+    });
+    await openMenu();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Actions pour Poireaux vinaigrette' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Modifier' }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Modifier « Poireaux vinaigrette »',
+    });
+    await within(dialog).findByDisplayValue('Poireaux vinaigrette');
+    expect(within(dialog).getByText('Œufs fermiers')).toBeInTheDocument();
+    expect(within(dialog).getByText('Poireaux')).toBeInTheDocument();
+
+    await pickIngredient(dialog, 'Cabillaud');
+    expect(
+      within(dialog).getByText(/En rupture : Cabillaud/),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Enregistrer' }),
+    );
+
+    expect(await screen.findByText('Produit modifié.')).toBeInTheDocument();
+    const put = calls.find((call) => call.method === 'PUT');
+    expect(put?.body).toEqual({ ingredientIds: ['i1', 'i3', 'i2'] });
+  });
+
+  it('n’envoie pas la composition quand elle n’a pas changé', async () => {
+    const { calls } = setup({
+      [`PATCH ${BASE}/products/p1`]: { ...DETAIL, ...PRODUCTS[0] },
+    });
+    await openMenu();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Actions pour Poireaux vinaigrette' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Modifier' }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Modifier « Poireaux vinaigrette »',
+    });
+    await within(dialog).findByDisplayValue('Poireaux vinaigrette');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Enregistrer' }),
+    );
+
+    expect(await screen.findByText('Produit modifié.')).toBeInTheDocument();
+    expect(calls.some((call) => call.method === 'PATCH')).toBe(true);
+    expect(calls.some((call) => call.method === 'PUT')).toBe(false);
+  });
+
+  it('renvoie vers les fournisseurs si aucun ingrédient n’existe', async () => {
+    setup({ [`GET ${BASE}/ingredients`]: [] });
+    await openMenu();
+    await userEvent.click(
+      within(section('Plats')).getByRole('button', { name: 'Produit' }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Nouveau produit',
+    });
+
+    expect(
+      await within(dialog).findByText('Aucun ingrédient disponible'),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('link', { name: 'Fournisseurs' }),
+    ).toHaveAttribute('href', '/fournisseurs');
   });
 
   it('supprime un produit après confirmation', async () => {
