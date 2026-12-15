@@ -16,8 +16,8 @@ const optionalText = z
   .trim()
   .transform((value) => value || null);
 
-/** Prix saisi en euros, au centime près. */
-const euros = (message: string) =>
+/** Montant saisi en euros, au centime près. */
+export const euros = (message: string) =>
   z
     .number({ error: message })
     .min(0, 'Le montant ne peut pas être négatif')
@@ -78,6 +78,12 @@ export const productSchema = z.object({
   isVegetarian: z.boolean(),
   isAvailable: z.boolean(),
   allergens: z.array(z.string()),
+  ingredientIds: z
+    .array(z.string())
+    .min(
+      1,
+      'Choisissez au moins un ingrédient : un plat ne s’enregistre pas sans sa composition',
+    ),
 });
 export type ProductForm = z.input<typeof productSchema>;
 
@@ -94,6 +100,7 @@ export function productFormValues(
     | 'allergens'
   >,
   defaultCategoryId = '',
+  ingredientIds: string[] = [],
 ): ProductForm {
   return {
     name: product?.name ?? '',
@@ -106,7 +113,20 @@ export function productFormValues(
     isVegetarian: product?.isVegetarian ?? false,
     isAvailable: product?.isAvailable ?? true,
     allergens: product?.allergens.map((allergen) => allergen.code) ?? [],
+    ingredientIds,
   };
+}
+
+/** Vrai si la composition choisie diffère de celle enregistrée (ordre indifférent). */
+export function ingredientsChanged(
+  selected: string[],
+  saved: string[],
+): boolean {
+  const savedIds = new Set(saved);
+  return (
+    selected.length !== savedIds.size ||
+    selected.some((id) => !savedIds.has(id))
+  );
 }
 
 export function toProductInput(

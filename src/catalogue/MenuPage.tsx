@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Anchor,
   Avatar,
   Badge,
   Button,
@@ -26,6 +27,7 @@ import {
   IconDots,
   IconEdit,
   IconEyeOff,
+  IconId,
   IconLeaf,
   IconPlus,
   IconSearch,
@@ -51,6 +53,7 @@ import {
 } from './api';
 import { CategoryModal } from './CategoryModal';
 import { filterProducts, type AvailabilityFilter } from './filters';
+import { ProductDetailDrawer } from './ProductDetailDrawer';
 import { ProductDrawer } from './ProductDrawer';
 import { ProductOptionsDrawer } from './ProductOptionsDrawer';
 
@@ -80,6 +83,9 @@ function MenuEditor({ restaurantId }: { restaurantId: string }) {
     string | undefined
   >();
   const [optionsProduct, setOptionsProduct] = useState<ProductSummary | null>(
+    null,
+  );
+  const [detailProduct, setDetailProduct] = useState<ProductSummary | null>(
     null,
   );
 
@@ -352,7 +358,16 @@ function MenuEditor({ restaurantId }: { restaurantId: string }) {
                                   <IconToolsKitchen2 size={20} />
                                 </Avatar>
                                 <Stack gap={0} miw={0}>
-                                  <Text fw={600}>{product.name}</Text>
+                                  <Anchor
+                                    component="button"
+                                    type="button"
+                                    fw={600}
+                                    c="inherit"
+                                    ta="left"
+                                    onClick={() => setDetailProduct(product)}
+                                  >
+                                    {product.name}
+                                  </Anchor>
                                   {product.description && (
                                     <Text size="sm" c="dimmed" lineClamp={1}>
                                       {product.description}
@@ -419,6 +434,12 @@ function MenuEditor({ restaurantId }: { restaurantId: string }) {
                                 </Menu.Target>
                                 <Menu.Dropdown>
                                   <Menu.Item
+                                    leftSection={<IconId size={16} />}
+                                    onClick={() => setDetailProduct(product)}
+                                  >
+                                    Fiche et ingrédients
+                                  </Menu.Item>
+                                  <Menu.Item
                                     leftSection={<IconEdit size={16} />}
                                     onClick={() => openProduct(product)}
                                   >
@@ -480,6 +501,15 @@ function MenuEditor({ restaurantId }: { restaurantId: string }) {
         restaurantId={restaurantId}
         product={optionsProduct}
         onClose={() => setOptionsProduct(null)}
+      />
+      <ProductDetailDrawer
+        restaurantId={restaurantId}
+        product={detailProduct}
+        onClose={() => setDetailProduct(null)}
+        onEdit={(product) => {
+          setDetailProduct(null);
+          openProduct(product);
+        }}
       />
     </>
   );

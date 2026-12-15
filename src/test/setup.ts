@@ -1,10 +1,13 @@
 import '@testing-library/jest-dom/vitest';
+import { notifications } from '@mantine/notifications';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import { saveSession } from '../auth/session';
 
 afterEach(() => {
   cleanup();
+  // La file des notifications est globale : elle ne doit pas déborder d'un test à l'autre.
+  notifications.clean();
   saveSession(null);
   localStorage.clear();
   vi.unstubAllGlobals();

@@ -1,5 +1,6 @@
 import {
   IconAlertTriangle,
+  IconBuildingStore,
   IconCurrencyDollar,
   IconLayoutDashboard,
   IconShoppingBag,
@@ -108,6 +109,17 @@ export const NAV_SECTIONS: NavSection[] = [
         to: '/fournisseurs',
         icon: IconTruckDelivery,
         roles: ALL,
+      },
+    ],
+  },
+  {
+    title: 'Administration',
+    items: [
+      {
+        label: 'Restaurants',
+        to: '/restaurants',
+        icon: IconBuildingStore,
+        roles: ADMIN_ONLY,
       },
     ],
   },
