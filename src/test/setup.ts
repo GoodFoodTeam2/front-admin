@@ -1,9 +1,14 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
+import { saveSession } from '../auth/session';
 
 afterEach(() => {
   cleanup();
+  saveSession(null);
+  localStorage.clear();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 // jsdom n'implémente pas matchMedia ni ResizeObserver, utilisés par Mantine.
@@ -27,3 +32,6 @@ class ResizeObserverStub {
   disconnect() {}
 }
 window.ResizeObserver = ResizeObserverStub;
+
+// Utilisé par les listes déroulantes de Mantine (Combobox)
+Element.prototype.scrollIntoView = () => {};

@@ -1,0 +1,41 @@
+.page {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 100vh;
+  background: var(--mantine-color-body);
+}
+
+@media (min-width: $mantine-breakpoint-md) {
+  .page {
+    grid-template-columns: minmax(380px, 5fr) 7fr;
+  }
+}
+
+.brandPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xl);
+  padding: calc(var(--mantine-spacing-xl) * 2);
+  background:
+    radial-gradient(
+      circle at 85% 110%,
+      rgba(232, 93, 4, 0.35),
+      transparent 55%
+    ),
+    radial-gradient(circle at 0% 0%, rgba(106, 4, 15, 0.45), transparent 50%),
+    var(--mantine-color-night-9);
+  border-right: 3px solid var(--mantine-color-goodfood-6);
+}
+
+.formPanel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--mantine-spacing-xl);
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+}

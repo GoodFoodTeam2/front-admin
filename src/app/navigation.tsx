@@ -1,0 +1,40 @@
+import { IconLayoutDashboard, type Icon } from '@tabler/icons-react';
+import type { Role } from '../auth/session';
+
+export type NavItem = {
+  label: string;
+  to: string;
+  icon: Icon;
+  /** Rôles qui voient l'entrée (et peuvent ouvrir la page). */
+  roles: readonly Role[];
+};
+
+export type NavSection = {
+  /** Titre de la section (absent : pas de titre). */
+  title?: string;
+  items: NavItem[];
+};
+
+const ALL: readonly Role[] = ['Franchise', 'Admin'];
+export const ADMIN_ONLY: readonly Role[] = ['Admin'];
+
+export const NAV_SECTIONS: NavSection[] = [
+  {
+    items: [
+      {
+        label: 'Tableau de bord',
+        to: '/',
+        icon: IconLayoutDashboard,
+        roles: ALL,
+      },
+    ],
+  },
+];
+
+/** Sections et entrées visibles pour un rôle (sections vides retirées). */
+export function navigationFor(role: Role): NavSection[] {
+  return NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => item.roles.includes(role)),
+  })).filter((section) => section.items.length > 0);
+}
