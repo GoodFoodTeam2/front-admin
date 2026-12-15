@@ -4,6 +4,7 @@ import {
   IconLayoutDashboard,
   IconShoppingBag,
   IconPackages,
+  IconReceipt,
   IconToolsKitchen2,
   IconTruckDelivery,
   IconUsers,
@@ -64,6 +65,17 @@ export const NAV_SECTIONS: NavSection[] = [
         label: 'Indicateurs Décisionnels',
         to: '/indicateurs',
         icon: IconAlertTriangle,
+        roles: ALL,
+      },
+    ],
+  },
+  {
+    title: 'Service',
+    items: [
+      {
+        label: 'Commandes',
+        to: '/commandes',
+        icon: IconReceipt,
         roles: ALL,
       },
     ],
