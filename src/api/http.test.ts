@@ -46,6 +46,20 @@ describe('client HTTP', () => {
     expect(calls[0].body).toEqual({ name: 'Pizzas' });
   });
 
+  it('envoie un formulaire multipart tel quel', async () => {
+    signIn('Admin');
+    const { calls } = mockFetch({
+      'POST /catalogue/v1/import': { created: 1 },
+    });
+    const form = new FormData();
+    form.append('file', new File(['name\nMartin'], 'f.csv'));
+
+    await api.post('/catalogue/v1/import', form);
+
+    expect(calls[0].headers.get('Content-Type')).toBeNull();
+    expect(calls[0].body).toBe(form);
+  });
+
   it('n’envoie pas de jeton pour un appel public', async () => {
     signIn('Admin');
     const { calls } = mockFetch({ 'GET /catalogue/v1/cities': [] });
