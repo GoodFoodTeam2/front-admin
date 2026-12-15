@@ -3,6 +3,7 @@ import {
   IconCurrencyDollar,
   IconLayoutDashboard,
   IconShoppingBag,
+  IconToolsKitchen2,
   IconUsers,
   type Icon,
 } from '@tabler/icons-react';
@@ -57,6 +58,17 @@ export const NAV_SECTIONS: NavSection[] = [
         label: 'Indicateurs Décisionnels',
         to: '/indicateurs',
         icon: IconAlertTriangle,
+        roles: ALL,
+      },
+    ],
+  },
+  {
+    title: 'Restaurant',
+    items: [
+      {
+        label: 'Menu & Produits',
+        to: '/menu',
+        icon: IconToolsKitchen2,
         roles: ALL,
       },
     ],

@@ -32,6 +32,8 @@ export default defineConfig(({ mode }) => {
       globals: true,
       include: ['src/**/*.test.{ts,tsx}'],
       setupFiles: ['./src/test/setup.ts'],
+      // Parcours d'interface (tiroirs, formulaires) lents sous instrumentation de couverture
+      testTimeout: 15_000,
       css: true,
       coverage: {
         provider: 'v8',
