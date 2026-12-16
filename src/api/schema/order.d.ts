@@ -394,7 +394,7 @@ export interface components {
             id: string;
             orderNumber: string;
             /** @enum {string} */
-            status: "created" | "paid" | "preparing" | "completed" | "cancelled";
+            status: "created" | "paid" | "preparing" | "completed" | "delivered" | "cancelled";
             restaurantId: string;
             restaurantName: string;
             customer: components["schemas"]["CustomerSnapshotResponseDto"];
@@ -419,6 +419,7 @@ export interface components {
             preparingAt: string | null;
             /** Format: date-time */
             completedAt: string | null;
+            deliveredAt: string | null;
             /** Format: date-time */
             cancelledAt: string | null;
             /** Format: date-time */
@@ -763,7 +764,7 @@ export interface operations {
             query: {
                 page: number;
                 limit: number;
-                status?: ("created" | "paid" | "preparing" | "completed" | "cancelled")[];
+                status?: ("created" | "paid" | "preparing" | "completed" | "delivered" | "cancelled")[];
             };
             header?: never;
             path?: never;
@@ -1023,7 +1024,7 @@ export interface operations {
             query: {
                 page: number;
                 limit: number;
-                status?: ("created" | "paid" | "preparing" | "completed" | "cancelled")[];
+                status?: ("created" | "paid" | "preparing" | "completed" | "delivered" | "cancelled")[];
             };
             header?: never;
             path: {
