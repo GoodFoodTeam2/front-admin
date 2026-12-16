@@ -69,7 +69,10 @@ function Kitchen({
     status: ['paid', 'preparing'],
     limit: 100,
   });
-  const done = useOrders(restaurantId, { status: ['completed'], limit: 100 });
+  const done = useOrders(restaurantId, {
+    status: ['completed', 'delivered'],
+    limit: 100,
+  });
   const advance = useUpdatePreparation(restaurantId);
 
   const orders = useMemo(() => active.data?.items ?? [], [active.data]);
@@ -191,7 +194,9 @@ function Kitchen({
           {column(
             'Prêtes',
             'teal',
-            completedToday.slice(0, 10),
+            completedToday
+              .filter((order) => order.status === 'completed')
+              .slice(0, 10),
             'Aucune commande terminée aujourd’hui.',
             false,
           )}

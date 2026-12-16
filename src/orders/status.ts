@@ -8,7 +8,8 @@ export const ORDER_STATUS: Record<
   created: { label: 'Paiement en attente', color: 'gray' },
   paid: { label: 'À préparer', color: 'goodfood' },
   preparing: { label: 'En préparation', color: 'blue' },
-  completed: { label: 'Terminée', color: 'teal' },
+  completed: { label: 'Préparation terminée', color: 'teal' },
+  delivered: { label: 'Livrée', color: 'green' },
   cancelled: { label: 'Annulée', color: 'red' },
 };
 
