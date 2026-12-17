@@ -1,0 +1,257 @@
+# Environnement local complet du back-office : API Gateway (Kong) + microservices GoodFood.
+#
+# Les sources des microservices sont clonées dans ../.services/ par scripts/stack.sh
+# (dépôts privés GoodFoodTeam2, branche develop). Tous les services partagent le réseau du
+# projet : Kong les joint sous les noms attendus par kong.yml (auth, catalogue, order,
+# delivery, reporting), sur leur port interne.
+#
+# Seul Kong est publié sur la machine (http://localhost:8000), plus Mailpit (e-mails de
+# réinitialisation de mot de passe). Les bases restent internes au réseau Docker pour ne
+# pas entrer en conflit avec les environnements de développement de chaque dépôt.
+#
+# Usage : npm run stack:up (voir README.md, section « Environnement local complet »).
+
+name: goodfood-local
+
+x-jwt: &jwt
+  JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY doit être défini dans infra/.env (npm run stack:up le génère)}
+  JWT_ISSUER: GoodFood.Auth
+  JWT_AUDIENCE: GoodFood.Services
+
+x-event-bus-url: &event-bus-url amqp://${EVENT_BUS_USER:-goodfood}:${EVENT_BUS_PASSWORD:-goodfood}@event-bus:5672/%2f
+
+services:
+  # --- API Gateway -------------------------------------------------------------------------
+  kong:
+    image: kong:3.9.1
+    entrypoint: ['bash', '/kong/scripts/start-kong.sh']
+    environment:
+      KONG_DATABASE: 'off'
+      KONG_PROXY_LISTEN: 0.0.0.0:8000
+      GOODFOOD_JWT_SIGNING_KEY: ${JWT_SIGNING_KEY}
+      KONG_PLUGINS: bundled,goodfood-jwt-claims
+      KONG_LUA_PACKAGE_PATH: /kong/plugins/?.lua;;
+      KONG_ADMIN_LISTEN: 'off'
+      KONG_STATUS_LISTEN: 0.0.0.0:8100
+      KONG_PROXY_ACCESS_LOG: 'off'
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_HEADERS: X-Kong-Request-Id
+      KONG_DNS_VALID_TTL: 10
+    volumes:
+      - ../.services/gateway/kong.yml:/kong/kong.yml:ro
+      - ../.services/gateway/plugins:/kong/plugins:ro
+      - ../.services/gateway/scripts:/kong/scripts:ro
+    ports:
+      - '${KONG_EXPOSED_PORT:-8000}:8000'
+    healthcheck:
+      test: ['CMD', 'kong', 'health']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  event-bus:
+    image: rabbitmq:4.2.1-management-alpine
+    hostname: event-bus
+    environment:
+      RABBITMQ_DEFAULT_USER: ${EVENT_BUS_USER:-goodfood}
+      RABBITMQ_DEFAULT_PASS: ${EVENT_BUS_PASSWORD:-goodfood}
+    volumes:
+      - event-bus-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'check_port_connectivity']
+      interval: 5s
+      timeout: 10s
+      retries: 24
+
+  # --- Auth (C#, SQL Server) ---------------------------------------------------------------
+  auth:
+    build:
+      context: ../.services/auth
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__DefaultConnection: Server=auth-db,1433;Database=GoodFoodAuth;User Id=sa;Password=${SQLSERVER_SA_PASSWORD:?SQLSERVER_SA_PASSWORD doit être défini dans infra/.env};TrustServerCertificate=True
+      Database__ApplyMigrationsOnStartup: 'true'
+      Jwt__SigningKey: ${JWT_SIGNING_KEY}
+      PasswordReset__FrontendUrl: http://localhost:5173/reinitialiser-mot-de-passe
+      Smtp__Host: mailpit
+      Smtp__Port: 1025
+    depends_on:
+      auth-db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+
+  auth-db:
+    # Image x86_64 uniquement : émulée (Rosetta) sur les Mac Apple Silicon
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${SQLSERVER_SA_PASSWORD}
+    volumes:
+      - auth-db-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$${MSSQL_SA_PASSWORD}" -C -Q "SELECT 1" -b -o /dev/null
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    ports:
+      - '${MAILPIT_UI_EXPOSED_PORT:-8025}:8025'
+
+  # --- Catalogue (NestJS, PostgreSQL) ------------------------------------------------------
+  catalogue:
+    build:
+      context: ../.services/catalogue
+      target: development
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: catalogue-db
+      DB_PORT: 5432
+      DB_USER: catalogue
+      DB_PASSWORD: catalogue
+      DB_NAME: catalogue
+      DB_RUN_MIGRATIONS: 'true'
+      <<: *jwt
+    depends_on:
+      catalogue-db:
+        condition: service_healthy
+
+  catalogue-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: catalogue
+      POSTGRES_PASSWORD: catalogue
+      POSTGRES_DB: catalogue
+    volumes:
+      - catalogue-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U catalogue -d catalogue']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # --- Commande (NestJS, MongoDB) ----------------------------------------------------------
+  order:
+    build:
+      context: ../.services/order
+      target: development
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      MONGO_URI: mongodb://order-db:27017/order?replicaSet=rs0
+      CATALOGUE_URL: http://catalogue:3000
+      CATALOGUE_TIMEOUT_MS: 3000
+      <<: *jwt
+      EVENT_BUS_URL: *event-bus-url
+      EVENT_BUS_EXCHANGE: goodfood.events
+      PAYMENT_PROVIDER: fake
+      PAYMENT_WEBHOOK_SECRET: dev-webhook-secret
+      TRUST_PROXY: 1
+    depends_on:
+      order-db:
+        condition: service_healthy
+      event-bus:
+        condition: service_healthy
+
+  order-db:
+    image: mongo:8
+    hostname: order-db
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    volumes:
+      - order-db-data:/data/db
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'mongosh --quiet --eval "try { rs.status().ok } catch (e) { rs.initiate({ _id: ''rs0'', members: [{ _id: 0, host: ''order-db:27017'' }] }).ok }"',
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  # --- Livraison (Rust, MongoDB) -----------------------------------------------------------
+  delivery:
+    build:
+      context: ../.services/delivery
+      # Image compilée une fois (release) : évite de recompiler à chaque démarrage
+      target: production
+    environment:
+      PORT: 3002
+      RUST_LOG: info
+      MONGO_URI: mongodb://delivery-db:27017/?replicaSet=rs0
+      MONGO_DB: delivery
+      CATALOGUE_URL: http://catalogue:3000
+      CATALOGUE_TIMEOUT_MS: 3000
+      EVENT_BUS_URL: *event-bus-url
+      EVENT_BUS_EXCHANGE: goodfood.events
+      <<: *jwt
+    depends_on:
+      delivery-db:
+        condition: service_healthy
+      event-bus:
+        condition: service_healthy
+
+  delivery-db:
+    image: mongo:8
+    hostname: delivery-db
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    volumes:
+      - delivery-db-data:/data/db
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'mongosh --quiet --eval "try { rs.status().ok } catch (e) { rs.initiate({ _id: ''rs0'', members: [{ _id: 0, host: ''delivery-db:27017'' }] }).ok }"',
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  # --- Reporting (C#, MongoDB) -------------------------------------------------------------
+  reporting:
+    build:
+      context: ../.services/reporting
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      Mongo__ConnectionString: mongodb://reporting-db:27017
+      Mongo__Database: reporting
+      EventBus__Url: *event-bus-url
+      EventBus__Exchange: goodfood.events
+      Jwt__SigningKey: ${JWT_SIGNING_KEY}
+      Jwt__Issuer: GoodFood.Auth
+      Jwt__Audience: GoodFood.Services
+      Reporting__TimeZone: Europe/Paris
+    depends_on:
+      reporting-db:
+        condition: service_healthy
+      event-bus:
+        condition: service_healthy
+
+  reporting-db:
+    image: mongo:8
+    volumes:
+      - reporting-db-data:/data/db
+    healthcheck:
+      test:
+        ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 }).ok']
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+volumes:
+  event-bus-data:
+  auth-db-data:
+  catalogue-db-data:
+  order-db-data:
+  delivery-db-data:
+  reporting-db-data:

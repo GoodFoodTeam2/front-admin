@@ -1,0 +1,100 @@
+.header {
+  background: var(--mantine-color-white);
+  border-bottom: 1px solid var(--mantine-color-gray-2);
+}
+
+.user {
+  padding: 4px 8px;
+  border-radius: var(--mantine-radius-md);
+  transition: background-color 120ms ease;
+
+  &:hover {
+    background: var(--mantine-color-gray-0);
+  }
+}
+
+.navbar {
+  background: var(--mantine-color-night-9);
+  border-right: none;
+  color: var(--mantine-color-white);
+  transition: width 180ms ease;
+}
+
+.brand {
+  padding: var(--mantine-spacing-lg) var(--mantine-spacing-lg);
+  border-bottom: 1px solid var(--mantine-color-goodfood-6);
+
+  .navbar[data-collapsed] & {
+    display: flex;
+    justify-content: center;
+    padding-inline: var(--mantine-spacing-xs);
+  }
+}
+
+.links {
+  padding: var(--mantine-spacing-lg) var(--mantine-spacing-md);
+}
+
+.sectionTitle {
+  padding: 0 var(--mantine-spacing-sm);
+  margin-top: var(--mantine-spacing-xs);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mantine-color-night-3);
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-md);
+  padding: 12px var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-white);
+  font-size: var(--mantine-font-size-md);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+
+  &:hover {
+    background: rgba(255, 240, 214, 0.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mantine-color-goodfood-4);
+    outline-offset: 2px;
+  }
+
+  &[aria-current='page'] {
+    background: linear-gradient(
+      135deg,
+      var(--mantine-color-goodfood-5),
+      var(--mantine-color-goodfood-6)
+    );
+    color: var(--mantine-color-white);
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(232, 93, 4, 0.35);
+  }
+
+  .navbar[data-collapsed] & {
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+
+.linkIcon {
+  flex-shrink: 0;
+}
+
+.footer {
+  padding: var(--mantine-spacing-md);
+  border-top: 1px solid var(--mantine-color-goodfood-6);
+}
+
+.collapseButton {
+  font-weight: 700;
+}

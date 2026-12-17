@@ -1,9 +1,17 @@
 import '@testing-library/jest-dom/vitest';
+import { notifications } from '@mantine/notifications';
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
+import { saveSession } from '../auth/session';
 
 afterEach(() => {
   cleanup();
+  // La file des notifications est globale : elle ne doit pas déborder d'un test à l'autre.
+  notifications.clean();
+  saveSession(null);
+  localStorage.clear();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 // jsdom n'implémente pas matchMedia ni ResizeObserver, utilisés par Mantine.
@@ -27,3 +35,13 @@ class ResizeObserverStub {
   disconnect() {}
 }
 window.ResizeObserver = ResizeObserverStub;
+
+// Utilisé par les listes déroulantes de Mantine (Combobox)
+Element.prototype.scrollIntoView = () => {};
+
+// Utilisé par les zones de texte extensibles de Mantine (Textarea autosize)
+if (!document.fonts) {
+  Object.defineProperty(document, 'fonts', {
+    value: { addEventListener: () => {}, removeEventListener: () => {} },
+  });
+}

@@ -1,16 +1,19 @@
-import { Anchor, Container, Stack, Text, Title } from '@mantine/core';
+import { Button, Center, Stack, Text, Title } from '@mantine/core';
 import { Link } from 'react-router';
 
 export function NotFoundPage() {
   return (
-    <Container size="sm" py="xl">
-      <Stack gap="xs">
+    <Center mih={420}>
+      <Stack align="center" gap="xs" ta="center">
+        <Text fz={64} fw={800} c="goodfood.5" lh={1}>
+          404
+        </Text>
         <Title order={1}>Page introuvable</Title>
         <Text c="dimmed">Cette page n'existe pas.</Text>
-        <Anchor component={Link} to="/">
+        <Button component={Link} to="/" mt="md">
           Retour à l'accueil
-        </Anchor>
+        </Button>
       </Stack>
-    </Container>
+    </Center>
   );
 }

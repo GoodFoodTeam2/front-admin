@@ -10,9 +10,10 @@ export function renderWithProviders(ui: ReactElement, options?: RenderOptions) {
 
 export function renderRoute(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  return render(
+  const result = render(
     <AppProviders>
       <RouterProvider router={router} />
     </AppProviders>,
   );
+  return { ...result, router };
 }
