@@ -11,6 +11,7 @@ import {
   Stack,
   Table,
   Text,
+  VisuallyHidden,
 } from '@mantine/core';
 import {
   IconAlarm,
@@ -184,7 +185,9 @@ function Deliveries({ restaurantId }: { restaurantId: string }) {
                   <Table.Th>Adresse</Table.Th>
                   <Table.Th>Livreur</Table.Th>
                   <Table.Th>Statut</Table.Th>
-                  <Table.Th w={60} />
+                  <Table.Th w={60}>
+                    <VisuallyHidden>Actions</VisuallyHidden>
+                  </Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>

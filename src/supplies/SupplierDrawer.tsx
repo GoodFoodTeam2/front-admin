@@ -10,6 +10,7 @@ import {
   Table,
   Text,
   Title,
+  VisuallyHidden,
 } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import {
@@ -135,7 +136,9 @@ export function SupplierDrawer({
                     <Table.Th>Ingrédient</Table.Th>
                     <Table.Th ta="right">Stock</Table.Th>
                     <Table.Th>État</Table.Th>
-                    <Table.Th w={80} />
+                    <Table.Th w={80}>
+                      <VisuallyHidden>Actions</VisuallyHidden>
+                    </Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>

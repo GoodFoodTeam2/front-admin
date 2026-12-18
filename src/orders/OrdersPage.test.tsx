@@ -206,7 +206,7 @@ describe('page Commandes', () => {
 
     // L'administrateur charge d'abord ses restaurants, puis les commandes.
     await userEvent.click(
-      await screen.findByRole('button', { name: 'GF-D' }, { timeout: 3000 }),
+      await screen.findByRole('button', { name: 'GF-D' }, { timeout: 10_000 }),
     );
     let drawer = await screen.findByRole('dialog', { name: 'Commande GF-D' });
     await userEvent.click(

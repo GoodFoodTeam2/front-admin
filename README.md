@@ -114,21 +114,22 @@ npm run api:types -- order   # un seul service
 
 ## Scripts npm
 
-| Commande               | Rôle                                          |
-| ---------------------- | --------------------------------------------- |
-| `npm run dev`          | Serveur de dev avec rechargement à chaud      |
-| `npm run build`        | Vérifier les types puis compiler dans `dist/` |
-| `npm run preview`      | Servir la version compilée                    |
-| `npm run lint`         | ESLint (avec correction automatique)          |
-| `npm run lint:check`   | ESLint sans correction (CI)                   |
-| `npm run typecheck`    | Vérifier les types TypeScript                 |
-| `npm run format`       | Formater le code avec Prettier                |
-| `npm run format:check` | Vérifier le formatage (CI)                    |
-| `npm run test`         | Tests unitaires et de composants              |
-| `npm run test:watch`   | Tests en mode watch                           |
-| `npm run api:types`    | Générer les types des microservices           |
-| `npm run stack:*`      | Environnement local complet (voir plus haut)  |
-| `npm run load:*`       | Tests de charge k6 (voir plus bas)            |
+| Commande                | Rôle                                          |
+| ----------------------- | --------------------------------------------- |
+| `npm run dev`           | Serveur de dev avec rechargement à chaud      |
+| `npm run build`         | Vérifier les types puis compiler dans `dist/` |
+| `npm run preview`       | Servir la version compilée                    |
+| `npm run lint`          | ESLint (avec correction automatique)          |
+| `npm run lint:check`    | ESLint sans correction (CI)                   |
+| `npm run typecheck`     | Vérifier les types TypeScript                 |
+| `npm run format`        | Formater le code avec Prettier                |
+| `npm run format:check`  | Vérifier le formatage (CI)                    |
+| `npm run test`          | Tests unitaires et de composants              |
+| `npm run test:watch`    | Tests en mode watch                           |
+| `npm run test:coverage` | Tests avec couverture et seuils (comme la CI) |
+| `npm run api:types`     | Générer les types des microservices           |
+| `npm run stack:*`       | Environnement local complet (voir plus haut)  |
+| `npm run load:*`        | Tests de charge k6 (voir plus bas)            |
 
 ## Tests de charge
 

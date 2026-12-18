@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   Tooltip,
+  VisuallyHidden,
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import {
@@ -198,7 +199,9 @@ function Stocks({ restaurantId }: { restaurantId: string }) {
                   <Table.Th>Fournisseur</Table.Th>
                   <Table.Th ta="right">Stock</Table.Th>
                   <Table.Th>État</Table.Th>
-                  <Table.Th w={60} />
+                  <Table.Th w={60}>
+                    <VisuallyHidden>Actions</VisuallyHidden>
+                  </Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>

@@ -103,7 +103,7 @@ function Kitchen({
   ) => (
     <Card padding="md" bg="var(--mantine-color-gray-0)" shadow="none">
       <Group justify="space-between" mb="sm">
-        <Title order={4} fz="md">
+        <Title order={2} size="h4" fz="md">
           {title}
         </Title>
         <Badge

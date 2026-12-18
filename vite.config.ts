@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => {
       include: ['src/**/*.test.{ts,tsx}'],
       setupFiles: ['./src/test/setup.ts'],
       // Parcours d'interface (tiroirs, formulaires) lents sous instrumentation de couverture
-      testTimeout: 15_000,
+      testTimeout: 60_000,
       css: true,
       coverage: {
         provider: 'v8',
@@ -44,6 +44,17 @@ export default defineConfig(({ mode }) => {
           'src/test/**',
           'src/main.tsx',
         ],
+        thresholds: Object.fromEntries(
+          [
+            'api',
+            'auth',
+            'catalogue',
+            'deliveries',
+            'orders',
+            'restaurants',
+            'supplies',
+          ].map((folder) => [`src/${folder}/**`, { lines: 80, branches: 80 }]),
+        ),
       },
     },
   };
