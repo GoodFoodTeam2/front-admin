@@ -40,6 +40,7 @@ export default defineConfig(({ mode }) => {
         include: ['src/**/*.{ts,tsx}'],
         exclude: [
           'src/api/schema/**',
+          'src/**/*.d.ts',
           'src/**/*.test.{ts,tsx}',
           'src/test/**',
           'src/main.tsx',

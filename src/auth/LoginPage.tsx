@@ -58,7 +58,7 @@ export function LoginPage() {
         );
         return;
       }
-      navigate(from, { replace: true });
+      await navigate(from, { replace: true });
     } catch (caught) {
       setError(errorMessage(caught));
     }
