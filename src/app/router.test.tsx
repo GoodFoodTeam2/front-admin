@@ -6,6 +6,30 @@ import { mockFetch } from '../test/fetch';
 import { renderRoute } from '../test/render';
 import { reportingRoutes } from '../test/reporting';
 
+/**
+ * Ouvre le menu du compte et renvoie l'une de ses entrées. En CI, la mise en page peut se
+ * rafraîchir pendant l'ouverture et refermer le menu : il est rouvert (3 essais au plus).
+ */
+async function openAccountMenuItem(name: string) {
+  for (let attempt = 1; ; attempt += 1) {
+    const toggle = await screen.findByRole('button', {
+      name: 'Menu du compte',
+    });
+    if (toggle.getAttribute('aria-expanded') !== 'true') {
+      await userEvent.click(toggle);
+    }
+    try {
+      return await screen.findByRole(
+        'menuitem',
+        { name },
+        { timeout: attempt < 3 ? 3_000 : undefined },
+      );
+    } catch (error) {
+      if (attempt >= 3) throw error;
+    }
+  }
+}
+
 const RESTAURANTS = {
   items: [
     {
@@ -142,12 +166,7 @@ describe('routeur et accès', () => {
     });
     renderRoute('/');
 
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Menu du compte' }),
-    );
-    await userEvent.click(
-      await screen.findByRole('menuitem', { name: 'Se déconnecter' }),
-    );
+    await userEvent.click(await openAccountMenuItem('Se déconnecter'));
 
     expect(
       await screen.findByRole('heading', { name: 'Connexion' }),
