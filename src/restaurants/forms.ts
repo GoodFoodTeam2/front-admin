@@ -34,7 +34,7 @@ export function formatPriceRange(priceRange: number): string {
 const roundCoordinate = (value: number) => Math.round(value * 1e6) / 1e6;
 
 const COORDINATES =
-  /^(-?\d{1,3}(?:[.,]\d+)?)\s*(?:;|,|\s)\s*(-?\d{1,3}(?:[.,]\d+)?)$/;
+  /^(-?\d{1,3}(?:[.,]\d+)?)(?:\s*[,;]\s*|\s+)(-?\d{1,3}(?:[.,]\d+)?)$/;
 
 /**
  * Coordonnées copiées d'une carte en ligne, « latitude, longitude » :

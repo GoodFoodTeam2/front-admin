@@ -194,6 +194,29 @@ describe('page Commandes', () => {
     ).toBeInTheDocument();
   });
 
+  it('affiche la remise au client dans l’historique des commandes', async () => {
+    const delivered = makeOrder({
+      id: 'o6',
+      orderNumber: 'GF-L',
+      status: 'delivered',
+      deliveredAt: ago(1),
+    });
+    const { calls } = setup('Franchise', {
+      [`GET ${LIST}`]: (request: MockRequest) =>
+        request.url.searchParams.getAll('status').includes('delivered')
+          ? orderPage([delivered])
+          : byStatus(request),
+    });
+    renderRoute('/commandes');
+    await screen.findByText('GF-A');
+    await userEvent.click(screen.getByRole('tab', { name: 'Historique' }));
+    await userEvent.click(await screen.findByRole('radio', { name: 'Livrée' }));
+    expect(await screen.findByText('GF-L')).toBeInTheDocument();
+    expect(calls.at(-1)?.url.searchParams.getAll('status')).toEqual([
+      'delivered',
+    ]);
+  });
+
   it('permet à l’administrateur de rembourser et d’annuler', async () => {
     const { calls } = setup('Admin', {
       'POST /order/v1/back-office/orders/o4/refund': { status: 'refunded' },
@@ -205,9 +228,7 @@ describe('page Commandes', () => {
     renderRoute('/commandes');
 
     // L'administrateur charge d'abord ses restaurants, puis les commandes.
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'GF-D' }, { timeout: 10_000 }),
-    );
+    await userEvent.click(await screen.findByRole('button', { name: 'GF-D' }));
     let drawer = await screen.findByRole('dialog', { name: 'Commande GF-D' });
     await userEvent.click(
       await within(drawer).findByRole('button', { name: 'Rembourser' }),

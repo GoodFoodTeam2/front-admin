@@ -29,6 +29,7 @@ describe('parseCoordinates', () => {
     ['44,8378 ; -0,5792', 44.8378, -0.5792],
     ['44,8378,-0,5792', 44.8378, -0.5792],
     ['50.8503 4.3517', 50.8503, 4.3517],
+    ['50,8503 \t 4,3517', 50.8503, 4.3517],
     ['48.86491234567, 2.3757', 48.864912, 2.3757],
   ])('lit « %s »', (input, latitude, longitude) => {
     expect(parseCoordinates(input)).toEqual({ latitude, longitude });
@@ -40,6 +41,10 @@ describe('parseCoordinates', () => {
       expect(parseCoordinates(input)).toBeNull();
     },
   );
+
+  it('refuse une coordonnée invalide après un long séparateur', () => {
+    expect(parseCoordinates(`44${' '.repeat(10_000)}invalide`)).toBeNull();
+  });
 });
 
 describe('libellés', () => {
