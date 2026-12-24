@@ -71,6 +71,7 @@ export function makeOrder(overrides: Partial<Order> = {}): Order {
     paidAt: minutesAgo(5),
     preparingAt: null,
     completedAt: null,
+    deliveredAt: null,
     cancelledAt: null,
     createdAt: minutesAgo(6),
     updatedAt: minutesAgo(5),
