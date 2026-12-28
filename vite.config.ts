@@ -45,6 +45,17 @@ export default defineConfig(({ mode }) => {
           'src/test/**',
           'src/main.tsx',
         ],
+        thresholds: Object.fromEntries(
+          [
+            'api',
+            'auth',
+            'catalogue',
+            'deliveries',
+            'orders',
+            'restaurants',
+            'supplies',
+          ].map((folder) => [`src/${folder}/**`, { lines: 80, branches: 80 }]),
+        ),
       },
     },
   };

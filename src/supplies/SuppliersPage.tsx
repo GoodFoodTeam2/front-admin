@@ -11,6 +11,7 @@ import {
   Table,
   Text,
   TextInput,
+  VisuallyHidden,
 } from '@mantine/core';
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks';
 import { modals } from '@mantine/modals';
@@ -193,7 +194,9 @@ function Suppliers({ restaurantId }: { restaurantId: string }) {
                   <Table.Th>Coordonnées</Table.Th>
                   <Table.Th ta="right">Ingrédients</Table.Th>
                   <Table.Th>Stocks</Table.Th>
-                  <Table.Th w={60} />
+                  <Table.Th w={60}>
+                    <VisuallyHidden>Actions</VisuallyHidden>
+                  </Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>

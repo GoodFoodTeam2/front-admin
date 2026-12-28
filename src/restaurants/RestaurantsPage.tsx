@@ -12,6 +12,7 @@ import {
   Table,
   Text,
   TextInput,
+  VisuallyHidden,
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import {
@@ -188,7 +189,9 @@ export function RestaurantsPage() {
                   <Table.Th>Restaurant</Table.Th>
                   <Table.Th w={200}>Ville</Table.Th>
                   <Table.Th w={120}>Statut</Table.Th>
-                  <Table.Th w={60} />
+                  <Table.Th w={60}>
+                    <VisuallyHidden>Actions</VisuallyHidden>
+                  </Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>

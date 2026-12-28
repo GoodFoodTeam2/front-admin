@@ -16,6 +16,7 @@ import {
   TextInput,
   Title,
   Tooltip,
+  VisuallyHidden,
 } from '@mantine/core';
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks';
 import { modals } from '@mantine/modals';
@@ -337,7 +338,9 @@ function MenuEditor({ restaurantId }: { restaurantId: string }) {
                           <Table.Th w={120} ta="center">
                             Disponible
                           </Table.Th>
-                          <Table.Th w={60} />
+                          <Table.Th w={60}>
+                            <VisuallyHidden>Actions</VisuallyHidden>
+                          </Table.Th>
                         </Table.Tr>
                       </Table.Thead>
                       <Table.Tbody>
