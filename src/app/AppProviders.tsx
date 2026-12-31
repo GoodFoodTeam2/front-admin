@@ -16,13 +16,16 @@ import { cssVariablesResolver, theme } from './theme';
 
 type AppProvidersProps = {
   children: ReactNode;
+  /** `test` : Mantine sans animation ni masquage selon la position (absente de jsdom). */
+  env?: 'default' | 'test';
 };
 
-export function AppProviders({ children }: AppProvidersProps) {
+export function AppProviders({ children, env }: AppProvidersProps) {
   const [queryClient] = useState(createQueryClient);
 
   return (
     <MantineProvider
+      env={env}
       theme={theme}
       defaultColorScheme="light"
       cssVariablesResolver={cssVariablesResolver}

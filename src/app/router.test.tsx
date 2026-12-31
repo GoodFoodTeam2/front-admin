@@ -6,30 +6,6 @@ import { mockFetch } from '../test/fetch';
 import { renderRoute } from '../test/render';
 import { reportingRoutes } from '../test/reporting';
 
-/**
- * Ouvre le menu du compte et renvoie l'une de ses entrées. En CI, la mise en page peut se
- * rafraîchir pendant l'ouverture et refermer le menu : il est rouvert (3 essais au plus).
- */
-async function openAccountMenuItem(name: string) {
-  for (let attempt = 1; ; attempt += 1) {
-    const toggle = await screen.findByRole('button', {
-      name: 'Menu du compte',
-    });
-    if (toggle.getAttribute('aria-expanded') !== 'true') {
-      await userEvent.click(toggle);
-    }
-    try {
-      return await screen.findByRole(
-        'menuitem',
-        { name },
-        { timeout: attempt < 3 ? 3_000 : undefined },
-      );
-    } catch (error) {
-      if (attempt >= 3) throw error;
-    }
-  }
-}
-
 const RESTAURANTS = {
   items: [
     {
@@ -158,6 +134,25 @@ describe('routeur et accès', () => {
     ).toBeInTheDocument();
   });
 
+  it('garde le menu du compte affiché une fois positionné', async () => {
+    signIn('Admin');
+    mockFetch({
+      'GET /catalogue/v1/back-office/restaurants': RESTAURANTS,
+      ...reportingRoutes(),
+    });
+    renderRoute('/');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Menu du compte' }),
+    );
+
+    // Le décalage de 8 px n'est appliqué qu'une fois la position calculée.
+    const menu = await screen.findByRole('menu', { hidden: true });
+    await waitFor(() => expect(menu).toHaveStyle({ top: '8px' }));
+    expect(
+      screen.getByRole('menuitem', { name: 'Se déconnecter' }),
+    ).toBeVisible();
+  });
+
   it('déconnecte l’utilisateur et révoque son jeton', async () => {
     signIn('Admin');
     const { calls } = mockFetch({
@@ -166,7 +161,12 @@ describe('routeur et accès', () => {
     });
     renderRoute('/');
 
-    await userEvent.click(await openAccountMenuItem('Se déconnecter'));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Menu du compte' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Se déconnecter' }),
+    );
 
     expect(
       await screen.findByRole('heading', { name: 'Connexion' }),
