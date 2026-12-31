@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { AppProviders } from '../app/AppProviders';
 import { signIn } from '../test/auth';
+import { TestProviders } from '../test/TestProviders';
 import { render } from '@testing-library/react';
 import { RequireRole } from './guards';
 
@@ -14,9 +14,9 @@ function renderGuarded() {
     },
   ]);
   render(
-    <AppProviders>
+    <TestProviders>
       <RouterProvider router={router} />
-    </AppProviders>,
+    </TestProviders>,
   );
 }
 
